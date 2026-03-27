@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Prescriptions — HealthCare Pro{% endblock %}
+{% block page_title %}Prescriptions{% endblock %}
+
+{% block content %}
+<div class="grid grid-2" style="gap:24px;align-items:start;">
+  <div class="card">
+    <div class="card-title">💊 Add New Prescription</div>
+    <form method="POST">
+      <div class="form-group">
+        <label>Prescribing Doctor</label>
+        <input name="doctor" type="text" placeholder="Dr. Sarah Smith" required/>
+      </div>
+      <div class="form-group">
+        <label>Medication Name</label>
+        <input name="medication" type="text" placeholder="e.g. Metformin 500mg" required/>
+      </div>
+      <div class="grid grid-2" style="gap:12px;">
+        <div class="form-group">
+          <label>Dosage</label>
+          <input name="dosage" type="text" placeholder="e.g. 500mg" required/>
+        </div>
+        <div class="form-group">
+          <label>Frequency</label>
+          <select name="frequency" required>
+            <option value="">Select...</option>
+            <option>Once daily</option>
+            <option>Twice daily</option>
+            <option>Three times daily</option>
+            <option>Four times daily</option>
+            <option>Every 8 hours</option>
+            <option>Every 12 hours</option>
+            <option>As needed (PRN)</option>
+            <option>Once weekly</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Duration</label>
+        <input name="duration" type="text" placeholder="e.g. 30 days, 2 weeks"/>
+      </div>
+      <div class="form-group">
+        <label>Special Instructions</label>
+        <textarea name="instructions" rows="3" placeholder="e.g. Take with food, avoid alcohol..." style="resize:none;"></textarea>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" type="submit">
+        <i class="fas fa-plus-circle"></i> Add Prescription
+      </button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💡 Medication Tips</div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      {% set tips = [
+        ("fas fa-clock","#00d4ff","Never miss a dose","Set phone reminders for every dose. Consistency is key for most medications."),
+        ("fas fa-utensils","#00ff88","Food interactions","Some medications work best with food, others on an empty stomach. Follow your doctor's instructions."),
+        ("fas fa-wine-bottle","#ff6b6b","Avoid alcohol","Many medications interact negatively with alcohol. When in doubt, avoid it entirely."),
+        ("fas fa-sun","#ffd93d","Store properly","Keep medications in a cool, dry place away from direct sunlight unless refrigeration is needed."),
+        ("fas fa-exclamation-triangle","#ff9f43","Never self-medicate","Always consult your doctor before starting, stopping or changing any medication."),
+        ("fas fa-redo","#7c3aed","Complete the course","Always finish the full course of antibiotics even if you feel better early."),
+      ] %}
+      {% for icon, color, title, desc in tips %}
+      <div style="display:flex;gap:12px;align-items:flex-start;">
+        <div style="width:34px;height:34px;border-radius:10px;background:{{ color }}22;display:flex;align-items:center;justify-content:center;color:{{ color }};font-size:.85rem;flex-shrink:0;margin-top:2px;">
+          <i class="{{ icon }}"></i>
+        </div>
+        <div>
+          <strong style="font-size:.85rem;">{{ title }}</strong>
+          <p style="font-size:.78rem;color:var(--text2);margin-top:2px;">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- PRESCRIPTIONS TABLE -->
+<div class="card" style="margin-top:24px;">
+  <div class="card-title">📋 Prescription History ({{ prescriptions|length }})</div>
+  {% if prescriptions %}
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Medication</th>
+          <th>Dosage</th>
+          <th>Frequency</th>
+          <th>Duration</th>
+          <th>Doctor</th>
+          <th>Date</th>
+          <th>Instructions</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in prescriptions %}
+        <tr>
+          <td style="color:var(--text2);">{{ p.id }}</td>
+          <td><strong>{{ p.medication }}</strong></td>
+          <td><span class="badge badge-blue">{{ p.dosage }}</span></td>
+          <td>{{ p.frequency }}</td>
+          <td>{{ p.duration or '—' }}</td>
+          <td>{{ p.doctor }}</td>
+          <td>{{ p.date }}</td>
+          <td style="color:var(--text2);font-size:.8rem;">{{ (p.instructions or '—')[:40] }}</td>
+          <td><span class="badge badge-green">{{ p.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:40px;">
+    <div style="font-size:3rem;margin-bottom:12px;">💊</div>
+    <p style="color:var(--text2);">No prescriptions added yet.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

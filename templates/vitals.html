@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Vitals Monitor — HealthCare Pro{% endblock %}
+{% block page_title %}Vitals Monitor{% endblock %}
+
+{% block head %}
+<style>
+.vitals-form{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.vital-range{font-size:.72rem;color:var(--text2);margin-top:4px;}
+.vital-range span{color:var(--accent2);}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:24px 0;}
+canvas{max-height:220px;}
+.status-indicator{display:flex;align-items:center;gap:8px;margin-top:8px;}
+@media(max-width:768px){.vitals-form{grid-template-columns:repeat(2,1fr);}.chart-row{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="grid grid-2" style="gap:24px;align-items:start;">
+  <!-- FORM -->
+  <div class="card">
+    <div class="card-title">📊 Log New Vitals</div>
+    <form method="POST">
+      <div class="vitals-form">
+        <div class="form-group">
+          <label><i class="fas fa-heart" style="color:#ff6b6b;"></i> Heart Rate</label>
+          <input name="heart_rate" type="number" min="30" max="220" placeholder="72" required/>
+          <div class="vital-range">Normal: <span>60–100 BPM</span></div>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-thermometer-half" style="color:#ffd93d;"></i> Temperature</label>
+          <input name="temperature" type="number" step="0.1" min="90" max="110" placeholder="98.6" required/>
+          <div class="vital-range">Normal: <span>97–99 °F</span></div>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-tachometer-alt" style="color:#00d4ff;"></i> Systolic BP</label>
+          <input name="systolic" type="number" min="70" max="250" placeholder="120" required/>
+          <div class="vital-range">Normal: <span>&lt;120 mmHg</span></div>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-tachometer-alt" style="color:#00d4ff;"></i> Diastolic BP</label>
+          <input name="diastolic" type="number" min="40" max="150" placeholder="80" required/>
+          <div class="vital-range">Normal: <span>&lt;80 mmHg</span></div>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-candy-cane" style="color:#00ff88;"></i> Blood Sugar</label>
+          <input name="sugar_level" type="number" min="40" max="600" placeholder="95" required/>
+          <div class="vital-range">Fasting: <span>70–99 mg/dL</span></div>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-lungs" style="color:#7c3aed;"></i> O₂ Saturation</label>
+          <input name="oxygen" type="number" min="70" max="100" placeholder="98" required/>
+          <div class="vital-range">Normal: <span>95–100 %</span></div>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-weight" style="color:#ff9f43;"></i> Weight (kg)</label>
+          <input name="weight" type="number" step="0.1" min="10" max="300" placeholder="70"/>
+          <div class="vital-range">Track your BMI progress</div>
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label><i class="fas fa-sticky-note"></i> Notes</label>
+          <input name="notes" type="text" placeholder="e.g. After exercise, fasting, morning..."/>
+        </div>
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;margin-top:8px;justify-content:center;">
+        <i class="fas fa-save"></i> Save Vitals
+      </button>
+    </form>
+  </div>
+
+  <!-- HEALTH STATUS GUIDE -->
+  <div>
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-title">📋 Health Reference Guide</div>
+      <table>
+        <tr><th>Vital Sign</th><th>Normal</th><th>Warning</th><th>Critical</th></tr>
+        <tr>
+          <td>❤️ Heart Rate</td>
+          <td><span class="normal">60–100 BPM</span></td>
+          <td><span class="warning">100–120</span></td>
+          <td><span class="danger">&gt;120 or &lt;50</span></td>
+        </tr>
+        <tr>
+          <td>🌡️ Temperature</td>
+          <td><span class="normal">97–99 °F</span></td>
+          <td><span class="warning">99–103 °F</span></td>
+          <td><span class="danger">&gt;103 °F</span></td>
+        </tr>
+        <tr>
+          <td>💉 Blood Pressure</td>
+          <td><span class="normal">&lt;120/80</span></td>
+          <td><span class="warning">120–139/80–89</span></td>
+          <td><span class="danger">≥140/90</span></td>
+        </tr>
+        <tr>
+          <td>🍬 Blood Sugar</td>
+          <td><span class="normal">70–99 mg/dL</span></td>
+          <td><span class="warning">100–125</span></td>
+          <td><span class="danger">≥126</span></td>
+        </tr>
+        <tr>
+          <td>🫁 SpO₂</td>
+          <td><span class="normal">95–100 %</span></td>
+          <td><span class="warning">90–94 %</span></td>
+          <td><span class="danger">&lt;90 %</span></td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- MINI CHART -->
+    <div class="card">
+      <div class="card-title">📈 Heart Rate Trend</div>
+      <canvas id="hrChart" height="160"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY TABLE -->
+<div class="card" style="margin-top:24px;">
+  <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
+    📜 Vitals History
+    <span style="font-size:.8rem;color:var(--text2);">{{ vitals|length }} records</span>
+  </div>
+  {% if vitals %}
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Date/Time</th>
+          <th>❤️ HR (BPM)</th>
+          <th>🌡️ Temp (°F)</th>
+          <th>💉 BP (mmHg)</th>
+          <th>🍬 Sugar (mg/dL)</th>
+          <th>🫁 O₂ (%)</th>
+          <th>⚖️ Weight (kg)</th>
+          <th>Notes</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in vitals %}
+        <tr>
+          <td style="white-space:nowrap;">{{ v.timestamp }}</td>
+          <td class="{% if v.heart_rate|int < 100 and v.heart_rate|int > 59 %}normal{% else %}warning{% endif %}">{{ v.heart_rate }}</td>
+          <td class="{% if v.temperature|float < 100.4 %}normal{% else %}danger{% endif %}">{{ v.temperature }}</td>
+          <td class="{% if v.systolic|int < 120 %}normal{% elif v.systolic|int < 130 %}warning{% else %}danger{% endif %}">{{ v.systolic }}/{{ v.diastolic }}</td>
+          <td class="{% if v.sugar_level|int < 100 %}normal{% elif v.sugar_level|int < 126 %}warning{% else %}danger{% endif %}">{{ v.sugar_level }}</td>
+          <td class="{% if v.oxygen|int >= 95 %}normal{% else %}danger{% endif %}">{{ v.oxygen }}</td>
+          <td>{{ v.weight }}</td>
+          <td style="color:var(--text2);font-size:.8rem;">{{ v.notes or '—' }}</td>
+          <td>
+            {% if v.heart_rate|int < 100 and v.systolic|int < 130 and v.sugar_level|int < 100 %}
+              <span class="badge badge-green">Healthy</span>
+            {% elif v.heart_rate|int > 120 or v.systolic|int >= 140 %}
+              <span class="badge badge-red">Alert</span>
+            {% else %}
+              <span class="badge badge-yellow">Monitor</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="text-align:center;color:var(--text2);padding:30px;">No vitals recorded yet. Add your first reading above!</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+fetch('/api/vitals_chart').then(r=>r.json()).then(d=>{
+  if(!d.labels||d.labels.length===0)return;
+  const opts={responsive:true,plugins:{legend:{labels:{color:'#7a8fad',font:{size:11}}}},scales:{x:{ticks:{color:'#7a8fad'},grid:{color:'#1e2d47'}},y:{ticks:{color:'#7a8fad'},grid:{color:'#1e2d47'}}}};
+  new Chart(document.getElementById('hrChart'),{
+    type:'line',
+    data:{labels:d.labels,datasets:[{label:'Heart Rate',data:d.heart_rate,borderColor:'#ff6b6b',backgroundColor:'#ff6b6b22',fill:true,tension:.4,pointRadius:4}]},
+    options:opts
+  });
+});
+</script>
+{% endblock %}

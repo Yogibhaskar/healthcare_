@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}AI Health Assistant — HealthCare Pro{% endblock %}
+{% block page_title %}AI Health Assistant{% endblock %}
+
+{% block head %}
+<style>
+.chat-layout{display:grid;grid-template-columns:280px 1fr;gap:20px;height:calc(100vh - 140px);}
+.chat-sidebar{display:flex;flex-direction:column;gap:16px;}
+.topic-btn{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:left;color:var(--text);font-family:inherit;font-size:.82rem;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:10px;}
+.topic-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateX(4px);}
+.topic-btn i{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;}
+.chat-container{background:var(--card);border:1px solid var(--border);border-radius:20px;display:flex;flex-direction:column;overflow:hidden;}
+.chat-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;}
+.bot-avatar{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:#000;}
+.online-dot{width:10px;height:10px;border-radius:50%;background:var(--accent2);display:inline-block;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;}
+.msg{display:flex;gap:12px;max-width:85%;}
+.msg.user{align-self:flex-end;flex-direction:row-reverse;}
+.msg-avatar{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;align-self:flex-end;}
+.msg-bubble{padding:13px 16px;border-radius:16px;font-size:.875rem;line-height:1.6;}
+.msg.bot .msg-avatar{background:linear-gradient(135deg,var(--accent),#0099bb);color:#000;}
+.msg.bot .msg-bubble{background:var(--surface2);border:1px solid var(--border);border-bottom-left-radius:4px;}
+.msg.user .msg-avatar{background:linear-gradient(135deg,#7c3aed,#9d5cff);color:#fff;}
+.msg.user .msg-bubble{background:linear-gradient(135deg,#00d4ff22,#00ff8822);border:1px solid #00d4ff33;border-bottom-right-radius:4px;}
+.typing{display:flex;align-items:center;gap:6px;padding:10px 14px;}
+.typing span{width:8px;height:8px;border-radius:50%;background:var(--text2);animation:bounce .9s ease-in-out infinite;}
+.typing span:nth-child(2){animation-delay:.15s;}
+.typing span:nth-child(3){animation-delay:.3s;}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-10px)}}
+.chat-input{padding:16px;border-top:1px solid var(--border);display:flex;gap:10px;}
+.chat-input input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--text);font-family:inherit;font-size:.9rem;outline:none;}
+.chat-input input:focus{border-color:var(--accent);}
+.send-btn{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#0099bb);border:none;color:#000;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.send-btn:hover{transform:scale(1.05);}
+@media(max-width:768px){.chat-layout{grid-template-columns:1fr;height:auto;}.chat-sidebar{display:none;}.chat-container{height:70vh;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="chat-layout">
+  <!-- SIDEBAR -->
+  <div class="chat-sidebar">
+    <div class="card" style="padding:16px;">
+      <div class="card-title">🤖 MedBot</div>
+      <p style="font-size:.8rem;color:var(--text2);line-height:1.5;">AI-powered health assistant trained on medical knowledge. Ask anything about vitals, diet, exercise and wellness.</p>
+      <div style="margin-top:12px;padding:10px;background:var(--surface2);border-radius:10px;font-size:.78rem;color:var(--text2);">
+        ⚠️ Not a substitute for professional medical advice.
+      </div>
+    </div>
+    <div class="card" style="padding:16px;">
+      <div class="card-title">Quick Topics</div>
+      {% set topics = [
+        ("fa-heart","#ff6b6b","Heart Rate"),
+        ("fa-tachometer-alt","#00d4ff","Blood Pressure"),
+        ("fa-candy-cane","#00ff88","Blood Sugar"),
+        ("fa-thermometer-half","#ffd93d","Temperature"),
+        ("fa-lungs","#7c3aed","Oxygen Level"),
+        ("fa-dumbbell","#ff9f43","Exercise Tips"),
+        ("fa-apple-alt","#00ff88","Diet & Nutrition"),
+        ("fa-moon","#00d4ff","Sleep Health"),
+        ("fa-brain","#ff6b6b","Stress Management"),
+        ("fa-pills","#ffd93d","Medication Info"),
+      ] %}
+      {% for icon, color, label in topics %}
+      <button class="topic-btn" onclick="sendQuick('Tell me about {{ label }}')">
+        <i class="fas {{ icon }}" style="background:{{ color }}22;color:{{ color }};width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;"></i>
+        {{ label }}
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- CHAT BOX -->
+  <div class="chat-container">
+    <div class="chat-header">
+      <div class="bot-avatar">🤖</div>
+      <div>
+        <strong style="font-size:.95rem;">MedBot AI Assistant</strong>
+        <div style="font-size:.78rem;color:var(--text2);"><span class="online-dot"></span> Online · Health AI</div>
+      </div>
+    </div>
+    <div class="messages" id="messages">
+      <div class="msg bot">
+        <div class="msg-avatar">🤖</div>
+        <div class="msg-bubble">
+          👋 Hello <strong>{{ session.name }}</strong>! I'm <strong>MedBot</strong>, your personal AI health assistant.<br><br>
+          I can help you with:<br>
+          ❤️ Heart rate & blood pressure<br>
+          🌡️ Temperature & blood sugar<br>
+          🏃 Exercise & fitness tips<br>
+          🥗 Diet & nutrition advice<br>
+          💊 Medication guidance<br><br>
+          What health question can I answer for you today?
+        </div>
+      </div>
+    </div>
+    <div class="chat-input">
+      <input id="userInput" type="text" placeholder="Ask about heart rate, blood pressure, diet, exercise..." onkeypress="if(event.key==='Enter')sendMsg()"/>
+      <button class="send-btn" onclick="sendMsg()"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function addMsg(text,type){
+  const m=document.getElementById('messages');
+  const div=document.createElement('div');
+  div.className=`msg ${type}`;
+  const av=document.createElement('div');
+  av.className='msg-avatar';
+  av.textContent=type==='bot'?'🤖':'👤';
+  const bubble=document.createElement('div');
+  bubble.className='msg-bubble';
+  bubble.innerHTML=text;
+  div.appendChild(av);div.appendChild(bubble);
+  m.appendChild(div);
+  m.scrollTop=m.scrollHeight;
+}
+function showTyping(){
+  const m=document.getElementById('messages');
+  const div=document.createElement('div');
+  div.className='msg bot';div.id='typing-indicator';
+  div.innerHTML=`<div class="msg-avatar">🤖</div><div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  m.appendChild(div);m.scrollTop=m.scrollHeight;
+}
+function removeTyping(){
+  const t=document.getElementById('typing-indicator');
+  if(t)t.remove();
+}
+async function sendMsg(){
+  const inp=document.getElementById('userInput');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  addMsg(msg,'user');
+  inp.value='';
+  showTyping();
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})});
+    const d=await r.json();
+    removeTyping();
+    addMsg(d.response||'Sorry, I could not process that.','bot');
+  }catch(e){removeTyping();addMsg('Connection error. Please try again.','bot');}
+}
+function sendQuick(q){
+  document.getElementById('userInput').value=q;
+  sendMsg();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Appointments — HealthCare Pro{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+
+{% block content %}
+<div class="grid grid-2" style="gap:24px;align-items:start;">
+  <!-- BOOKING FORM -->
+  <div class="card">
+    <div class="card-title">📅 Book New Appointment</div>
+    <form method="POST">
+      <div class="form-group">
+        <label><i class="fas fa-user-md"></i> Doctor Name</label>
+        <input name="doctor" type="text" placeholder="Dr. Sarah Smith" required/>
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-hospital"></i> Department</label>
+        <select name="department" required>
+          <option value="">— Select Department —</option>
+          <option>General Medicine</option>
+          <option>Cardiology</option>
+          <option>Orthopedics</option>
+          <option>Neurology</option>
+          <option>Dermatology</option>
+          <option>Gynecology</option>
+          <option>Pediatrics</option>
+          <option>Ophthalmology</option>
+          <option>Endocrinology</option>
+          <option>ENT</option>
+          <option>Pulmonology</option>
+          <option>Nephrology</option>
+          <option>Oncology</option>
+          <option>Psychiatry</option>
+        </select>
+      </div>
+      <div class="grid grid-2" style="gap:12px;">
+        <div class="form-group">
+          <label><i class="fas fa-calendar"></i> Date</label>
+          <input name="date" type="date" required/>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-clock"></i> Time</label>
+          <input name="time" type="time" required/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-notes-medical"></i> Reason for Visit</label>
+        <textarea name="reason" rows="3" placeholder="Briefly describe your symptoms or reason..." style="resize:none;"></textarea>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" type="submit">
+        <i class="fas fa-calendar-plus"></i> Book Appointment
+      </button>
+    </form>
+  </div>
+
+  <!-- DOCTORS LIST -->
+  <div class="card">
+    <div class="card-title">👨‍⚕️ Available Doctors</div>
+    {% set doctors = [
+      ("Dr. Sarah Smith","Cardiology","⭐ 4.9","Mon–Fri, 9–5 PM"),
+      ("Dr. Raj Kumar","General Medicine","⭐ 4.8","Mon–Sat, 8–6 PM"),
+      ("Dr. Priya Nair","Neurology","⭐ 4.7","Tue–Sat, 10–4 PM"),
+      ("Dr. Ahmed Khan","Orthopedics","⭐ 4.6","Mon, Wed, Fri"),
+      ("Dr. Meera Iyer","Dermatology","⭐ 4.8","Mon–Fri, 11–5 PM"),
+      ("Dr. Vikram Sharma","Endocrinology","⭐ 4.9","Mon–Thu, 9–3 PM"),
+    ] %}
+    {% for doc, dept, rating, avail in doctors %}
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);">
+      <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1rem;color:#000;font-weight:700;flex-shrink:0;">
+        {{ doc[3] }}
+      </div>
+      <div style="flex:1;">
+        <strong style="font-size:.875rem;">{{ doc }}</strong>
+        <div style="font-size:.78rem;color:var(--text2);">{{ dept }} · {{ avail }}</div>
+      </div>
+      <span style="font-size:.78rem;color:var(--accent4);">{{ rating }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- APPOINTMENTS TABLE -->
+<div class="card" style="margin-top:24px;">
+  <div class="card-title">📋 My Appointments ({{ appointments|length }})</div>
+  {% if appointments %}
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Doctor</th>
+          <th>Department</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td style="color:var(--text2);">{{ a.id }}</td>
+          <td><strong>{{ a.doctor }}</strong></td>
+          <td>{{ a.department }}</td>
+          <td>{{ a.date }}</td>
+          <td>{{ a.time }}</td>
+          <td style="color:var(--text2);font-size:.82rem;">{{ a.reason[:40] if a.reason else '—' }}</td>
+          <td>
+            {% if a.status == 'Scheduled' %}<span class="badge badge-blue">Scheduled</span>
+            {% elif a.status == 'Completed' %}<span class="badge badge-green">Completed</span>
+            {% else %}<span class="badge badge-red">Cancelled</span>
+            {% endif %}
+          </td>
+          <td style="white-space:nowrap;">
+            {% if a.status == 'Scheduled' %}
+            <a href="/appointments/complete/{{ a.id }}" class="btn btn-success btn-sm" onclick="return confirm('Mark as completed?')"><i class="fas fa-check"></i></a>
+            <a href="/appointments/cancel/{{ a.id }}" class="btn btn-danger btn-sm" onclick="return confirm('Cancel appointment?')"><i class="fas fa-times"></i></a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:40px;">
+    <div style="font-size:3rem;margin-bottom:12px;">📅</div>
+    <p style="color:var(--text2);">No appointments booked yet. Use the form to schedule one!</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

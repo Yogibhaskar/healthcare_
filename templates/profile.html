@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Profile — HealthCare Pro{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="grid grid-2" style="gap:24px;align-items:start;">
+  <div class="card">
+    <div class="card-title">👤 Profile Information</div>
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:#000;margin:0 auto 12px;">
+        {{ session.name[0] }}
+      </div>
+      <h3>{{ session.name }}</h3>
+      <span class="badge badge-blue">{{ session.role|capitalize }}</span>
+    </div>
+    <form method="POST">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input name="name" type="text" value="{{ user.name }}" required/>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" value="{{ session.user }}" disabled style="opacity:.5;"/>
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <input type="text" value="{{ user.role|capitalize }}" disabled style="opacity:.5;"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" type="submit">
+        <i class="fas fa-save"></i> Update Profile
+      </button>
+    </form>
+  </div>
+
+  <div>
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-title">📱 App Navigation</div>
+      {% set nav = [
+        ("/dashboard","fas fa-th-large","#00d4ff","Dashboard","View health overview"),
+        ("/vitals","fas fa-heartbeat","#ff6b6b","Vitals Monitor","Track your health metrics"),
+        ("/appointments","fas fa-calendar-check","#00ff88","Appointments","Book & manage appointments"),
+        ("/prescriptions","fas fa-pills","#ffd93d","Prescriptions","Manage medications"),
+        ("/reports","fas fa-chart-line","#7c3aed","Reports","View health analytics"),
+        ("/chatbot","fas fa-robot","#ff9f43","AI Assistant","Ask health questions"),
+      ] %}
+      {% for url, icon, color, title, desc in nav %}
+      <a href="{{ url }}" style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;text-decoration:none;color:var(--text);transition:.2s;margin-bottom:4px;" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">
+        <div style="width:38px;height:38px;border-radius:10px;background:{{ color }}22;display:flex;align-items:center;justify-content:center;color:{{ color }};font-size:.9rem;flex-shrink:0;">
+          <i class="{{ icon }}"></i>
+        </div>
+        <div>
+          <strong style="font-size:.875rem;">{{ title }}</strong>
+          <div style="font-size:.78rem;color:var(--text2);">{{ desc }}</div>
+        </div>
+        <i class="fas fa-chevron-right" style="margin-left:auto;color:var(--text2);font-size:.75rem;"></i>
+      </a>
+      {% endfor %}
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔐 Security</div>
+      <div style="padding:12px 0;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);">
+        <i class="fas fa-shield-alt" style="color:var(--accent2);width:20px;"></i>
+        <div>
+          <strong style="font-size:.875rem;">Account Protected</strong>
+          <div style="font-size:.78rem;color:var(--text2);">Your data is securely stored</div>
+        </div>
+        <span class="badge badge-green" style="margin-left:auto;">Active</span>
+      </div>
+      <div style="padding:12px 0;display:flex;align-items:center;gap:12px;">
+        <i class="fas fa-sign-out-alt" style="color:var(--accent3);width:20px;"></i>
+        <div>
+          <strong style="font-size:.875rem;">Sign Out</strong>
+          <div style="font-size:.78rem;color:var(--text2);">End your current session</div>
+        </div>
+        <a href="/logout" class="btn btn-danger btn-sm" style="margin-left:auto;">Logout</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

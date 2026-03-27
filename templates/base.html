@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{% block title %}HealthCare Pro{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+  --bg:#0b0f1a;
+  --surface:#131928;
+  --surface2:#1a2235;
+  --border:#1e2d47;
+  --accent:#00d4ff;
+  --accent2:#00ff88;
+  --accent3:#ff6b6b;
+  --accent4:#ffd93d;
+  --text:#e8f0fe;
+  --text2:#7a8fad;
+  --card:#151e30;
+  --grad:linear-gradient(135deg,#00d4ff22,#00ff8822);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Plus Jakarta Sans',sans-serif;display:flex;min-height:100vh;overflow-x:hidden;}
+
+/* SIDEBAR */
+.sidebar{width:260px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;transition:.3s;}
+.sidebar-logo{padding:28px 24px 20px;border-bottom:1px solid var(--border);}
+.sidebar-logo h2{font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700;color:var(--accent);letter-spacing:-0.5px;}
+.sidebar-logo span{color:var(--accent2);}
+.sidebar-logo p{font-size:.72rem;color:var(--text2);margin-top:2px;}
+.nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:4px;}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:var(--text2);text-decoration:none;font-size:.875rem;font-weight:500;transition:.2s;}
+.nav a:hover,.nav a.active{background:var(--grad);color:var(--accent);border:1px solid var(--border);}
+.nav a i{width:18px;font-size:.95rem;}
+.nav-section{font-size:.68rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;padding:12px 14px 4px;margin-top:8px;}
+.sidebar-user{padding:16px 20px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sidebar-user .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700;color:#000;}
+.sidebar-user .info{flex:1;}
+.sidebar-user .info strong{font-size:.85rem;display:block;}
+.sidebar-user .info span{font-size:.72rem;color:var(--text2);}
+.sidebar-user a{color:var(--text2);font-size:.85rem;}
+
+/* MAIN */
+.main{margin-left:260px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;}
+.topbar h1{font-family:'Space Grotesk',sans-serif;font-size:1.25rem;font-weight:600;}
+.topbar .time{font-size:.8rem;color:var(--text2);}
+.content{padding:28px;flex:1;}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;}
+.card-title{font-size:.8rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;font-weight:600;}
+.grid{display:grid;gap:20px;}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+
+/* STAT CARDS */
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;align-items:center;gap:16px;position:relative;overflow:hidden;transition:.2s;}
+.stat-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+.stat-card::after{content:'';position:absolute;top:0;right:0;width:80px;height:80px;border-radius:50%;opacity:.06;background:var(--ic-color);}
+.stat-icon{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+.stat-val{font-size:1.6rem;font-weight:700;font-family:'Space Grotesk',sans-serif;line-height:1;}
+.stat-label{font-size:.78rem;color:var(--text2);margin-top:4px;}
+.stat-unit{font-size:.8rem;color:var(--text2);}
+
+/* BADGES */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:600;}
+.badge-green{background:#00ff8822;color:var(--accent2);border:1px solid #00ff8833;}
+.badge-red{background:#ff6b6b22;color:var(--accent3);border:1px solid #ff6b6b33;}
+.badge-yellow{background:#ffd93d22;color:var(--accent4);border:1px solid #ffd93d33;}
+.badge-blue{background:#00d4ff22;color:var(--accent);border:1px solid #00d4ff33;}
+
+/* FORMS */
+.form-group{margin-bottom:16px;}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--text2);margin-bottom:6px;}
+input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:inherit;font-size:.9rem;outline:none;transition:.2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #00d4ff15;}
+select option{background:var(--surface);}
+.btn{padding:11px 24px;border-radius:10px;border:none;font-family:inherit;font-size:.875rem;font-weight:600;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#0099bb);color:#000;}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px);}
+.btn-danger{background:var(--accent3);color:#fff;}
+.btn-success{background:var(--accent2);color:#000;}
+.btn-sm{padding:6px 14px;font-size:.8rem;}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+
+/* TABLES */
+table{width:100%;border-collapse:collapse;}
+th,td{padding:12px 16px;text-align:left;font-size:.875rem;border-bottom:1px solid var(--border);}
+th{font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;font-weight:600;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#ffffff05;}
+
+/* ALERTS */
+.alert{padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:.875rem;}
+.alert-danger{background:#ff6b6b15;border:1px solid #ff6b6b33;color:var(--accent3);}
+
+/* STATUS indicator */
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;}
+.dot-green{background:var(--accent2);}
+.dot-red{background:var(--accent3);}
+.dot-yellow{background:var(--accent4);}
+
+/* VITALS row colors */
+.normal{color:var(--accent2);}
+.warning{color:var(--accent4);}
+.danger{color:var(--accent3);}
+
+/* scrollbar */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* responsive */
+@media(max-width:768px){
+  .sidebar{width:60px;overflow:hidden;}
+  .sidebar-logo h2,.sidebar-logo p,.nav a span,.sidebar-user .info,.nav-section{display:none;}
+  .main{margin-left:60px;}
+  .grid-4{grid-template-columns:repeat(2,1fr);}
+  .grid-3{grid-template-columns:repeat(2,1fr);}
+  .grid-2{grid-template-columns:1fr;}
+}
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+
+{% if session.user %}
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <h2>Health<span>Care</span> Pro</h2>
+    <p>Wellness Management System</p>
+  </div>
+  <div class="nav">
+    <div class="nav-section">Main</div>
+    <a href="/dashboard" class="{% if request.path=='/dashboard' %}active{% endif %}"><i class="fas fa-th-large"></i><span>Dashboard</span></a>
+    <a href="/vitals" class="{% if request.path=='/vitals' %}active{% endif %}"><i class="fas fa-heartbeat"></i><span>Vitals Monitor</span></a>
+    <div class="nav-section">Healthcare</div>
+    <a href="/appointments" class="{% if request.path=='/appointments' %}active{% endif %}"><i class="fas fa-calendar-check"></i><span>Appointments</span></a>
+    <a href="/prescriptions" class="{% if request.path=='/prescriptions' %}active{% endif %}"><i class="fas fa-prescription-bottle-alt"></i><span>Prescriptions</span></a>
+    <a href="/reports" class="{% if request.path=='/reports' %}active{% endif %}"><i class="fas fa-chart-line"></i><span>Reports</span></a>
+    <div class="nav-section">Support</div>
+    <a href="/chatbot" class="{% if request.path=='/chatbot' %}active{% endif %}"><i class="fas fa-robot"></i><span>AI Assistant</span></a>
+    <a href="/profile" class="{% if request.path=='/profile' %}active{% endif %}"><i class="fas fa-user-circle"></i><span>Profile</span></a>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">{{ session.name[0] }}</div>
+    <div class="info">
+      <strong>{{ session.name }}</strong>
+      <span>{{ session.role|capitalize }}</span>
+    </div>
+    <a href="/logout"><i class="fas fa-sign-out-alt"></i></a>
+  </div>
+</nav>
+{% endif %}
+
+<div class="main">
+  {% if session.user %}
+  <div class="topbar">
+    <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+    <span class="time" id="clock"></span>
+  </div>
+  {% endif %}
+  <div class="content">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<script>
+function updateClock(){
+  const el=document.getElementById('clock');
+  if(el) el.textContent=new Date().toLocaleString('en-IN',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+setInterval(updateClock,1000); updateClock();
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
